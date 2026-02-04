@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desde que te perdí - Ejercicio de español</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        /* Sección de notas */
+        .notes-section {
+            margin-bottom: 30px;
+        }
+        
+        .notes-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: transform 0.2s;
+        }
+        
+        .notes-header:hover {
+            transform: scale(1.02);
+        }
+        
+        .notes-header .arrow {
+            transition: transform 0.3s;
+        }
+        
+        .notes-header.open .arrow {
+            transform: rotate(180deg);
+        }
+        
+        .notes-content {
+            background: #f8f9fa;
+            border: 2px solid #f093fb;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease;
+        }
+        
+        .notes-content.open {
+            max-height: 1000px;
+            padding: 20px;
+        }
+        
+        .notes-content ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .notes-content li {
+            padding: 10px 15px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .notes-content li strong {
+            color: #764ba2;
+        }
+        
+        /* Letra de la canción */
+        .lyrics-section {
+            background: #fafafa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #eee;
+        }
+        
+        .lyrics-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .verse {
+            margin-bottom: 25px;
+            line-height: 2.2;
+            font-size: 1.1em;
+        }
+        
+        .blank {
+            display: inline-block;
+            min-width: 100px;
+            border-bottom: 2px solid #764ba2;
+            margin: 0 5px;
+            text-align: center;
+        }
+        
+        .blank input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: center;
+            font-size: 1em;
+            color: #764ba2;
+            font-weight: bold;
+            outline: none;
+        }
+        
+        .blank input:focus {
+            background: rgba(118, 75, 162, 0.1);
+            border-radius: 5px;
+        }
+        
+        .blank.correct input {
+            color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+        
+        .blank.incorrect input {
+            color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+        }
+        
+        /* Botones */
+        .buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .btn-check {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-show {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+        }
+        
+        /* Resultado */
+        .result {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result.good {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .result.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .result.bad {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Instrucciones */
+        .instructions {
+            background: #e7f3ff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions p {
+            margin: 0;
+            color: #333;
+        }
+        
+        /* Descripción del artista */
+        .artist-info {
+            background: #fff8e7;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f5a623;
+        }
+        
+        .artist-info p {
+            margin: 0;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        /* Link a la canción */
+        .song-link {
+            background: #e7f3ff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+        
+        .song-link p {
+            margin: 0;
+            color: #333;
+        }
+        
+        .song-link a {
+            color: #764ba2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .song-link a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Tooltips para vocabulario */
+        .vocab {
+            background: linear-gradient(135deg, rgba(118, 75, 162, 0.15) 0%, rgba(240, 147, 251, 0.15) 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: help;
+            position: relative;
+            border-bottom: 2px dotted #764ba2;
+            transition: background 0.3s;
+        }
+        
+        .vocab:hover {
+            background: linear-gradient(135deg, rgba(118, 75, 162, 0.3) 0%, rgba(240, 147, 251, 0.3) 100%);
+        }
+        
+        .vocab .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.8em;
+            white-space: nowrap;
+            z-index: 100;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+            transition: opacity 0.3s, visibility 0.3s;
+            margin-bottom: 5px;
+        }
+        
+        .vocab .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: #764ba2;
+        }
+        
+        .vocab:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Desde que te perdí</h1>
+        <p class="subtitle">Ejercicio de comprensión auditiva</p>
+        
+        <!-- Link a la canción -->
+        <div class="song-link">
+            <p>🎵 <strong>Escucha la canción:</strong> <a href="https://youtu.be/DZn5VjLiJ7s" target="_blank">Desde que te perdí - Kevin Johansen</a></p>
+        </div>
+        
+        <div class="artist-info">
+            <p>🎤 <strong>Kevin Johansen</strong> es un cantante y compositor argentino. Su música mezcla rock, folk y ritmos latinos. Canta en español e inglés.</p>
+        </div>
+        
+        <div class="instructions">
+            <p>📝 <strong>Instrucciones:</strong> Escucha la canción y completa los huecos. <em>Pasa el ratón por las palabras resaltadas para ver su significado.</em></p>
+        </div>
+        
+        <!-- Letra de la canción -->
+        <div class="lyrics-section">
+            <h2>Completa la letra</h2>
+            
+            <div class="verse">
+                Desde que te perdí se están <span class="blank"><input type="text" data-answer="enamorando" placeholder="..."></span> todas de mí<br>
+                y hasta algunas me quieren convencer<br>
+                que con ellas podría ser <span class="blank"><input type="text" data-answer="feliz" placeholder="..."></span>.
+            </div>
+            
+            <div class="verse">
+                Desde que te perdí, las puertas<br>
+                se me abren <span class="blank"><input type="text" data-answer="de par en par" placeholder="..."></span>,<br>
+                se me abrió hasta <span class="vocab">La Puerta de Alcalá<span class="tooltip">Una puerta grande y monumento famoso en Madrid</span></span><br>
+                y yo <span class="vocab">aprovecho<span class="tooltip">Aprovechar: Take advantage of</span></span> <span class="blank"><input type="text" data-answer="cada" placeholder="..."></span> oportunidad.
+            </div>
+            
+            <div class="verse">
+                Desde que te perdí <span class="blank"><input type="text" data-answer="nunca tuve" placeholder="..."></span> tal libertad<br>
+                desde que te perdí no <span class="blank"><input type="text" data-answer="no me importa" placeholder="..."></span> nada de <span class="vocab">na<span class="tooltip">Na: nada (coloquial)</span></span>...
+            </div>
+            
+            <div class="verse">
+                Desde que te perdí la vida me sonríe sin <span class="vocab">cesar<span class="tooltip">Cesar: parar</span></span>,<br>
+                tengo trabajo y mucha <span class="blank"><input type="text" data-answer="estabilidad" placeholder="..."></span><br>
+                y hasta he <span class="vocab">trepado<span class="tooltip">Trepar: "climb", subir, escalar. Aquí significa subir en la sociedad</span></span> en la escala social.
+            </div>
+            
+            <div class="verse">
+                De <span class="vocab">ágape<span class="tooltip">Ágape: banquete, comida grande entre amigos</span></span> en <span class="vocab">ágape<span class="tooltip">Ágape: banquete, comida grande entre amigos</span></span>,<br>
+                princesas <span class="blank"><input type="text" data-answer="me sonríen" placeholder="..."></span> de cuando en vez,<br>
+                me llaman el <span class="vocab">Hugh Hefner<span class="tooltip">Hugh Hefner: el antiguo creador de la revista Playboy</span></span> Aragonés,<br>
+                seguro que no sabes ni quién es...
+            </div>
+            
+            <div class="verse">
+                Desde que te perdí <span class="blank"><input type="text" data-answer="hago" placeholder="..."></span> <span class="vocab">lo que me da la gana<span class="tooltip">Hacer lo que te da la gana: to do what you want, do as you please (coloquial)</span></span><br>
+                Desde que te perdí ya no tengo ganas de <span class="vocab">na<span class="tooltip">Na: nada (coloquial)</span></span>...
+            </div>
+            
+            <div class="verse">
+                Desde que te perdí <span class="blank"><input type="text" data-answer="tomamos" placeholder="..."></span> una <span class="vocab">cañita<span class="tooltip">Cañita/Cañitas: cervezas (coloquial)</span></span> por ahí,<br>
+                me dices que no es lo mismo ya sin mí,<br>
+                <span class="blank"><input type="text" data-answer="que ahora" placeholder="..."></span> también eres mucho más feliz...
+            </div>
+            
+            <div class="verse">
+                Desde que te perdí<br>
+                Y desde que me perdiste<br>
+                Desde que <span class="blank"><input type="text" data-answer="me" placeholder="..."></span> perdí,<br>
+                Y desde que <span class="blank"><input type="text" data-answer="te" placeholder="..."></span> perdiste
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn btn-check" onclick="checkAnswers()">✓ Comprobar</button>
+            <button class="btn btn-show" onclick="showAnswers()">👁 Ver respuestas</button>
+            <button class="btn btn-reset" onclick="resetExercise()">↻ Reiniciar</button>
+        </div>
+        
+        <div class="result" id="result"></div>
+    </div>
+    
+    <script>
+        function normalizeAnswer(str) {
+            return str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        
+        function checkAnswers() {
+            const blanks = document.querySelectorAll('.blank');
+            let correct = 0;
+            let total = blanks.length;
+            
+            blanks.forEach(blank => {
+                const input = blank.querySelector('input');
+                const answer = input.dataset.answer;
+                const userAnswer = input.value;
+                
+                blank.classList.remove('correct', 'incorrect');
+                
+                if (normalizeAnswer(userAnswer) === normalizeAnswer(answer)) {
+                    blank.classList.add('correct');
+                    correct++;
+                } else if (userAnswer.trim() !== '') {
+                    blank.classList.add('incorrect');
+                }
+            });
+            
+            const result = document.getElementById('result');
+            const percentage = (correct / total) * 100;
+            
+            result.classList.remove('good', 'medium', 'bad');
+            result.classList.add('show');
+            
+            if (percentage >= 80) {
+                result.classList.add('good');
+                result.innerHTML = `🎉 ¡Excelente! Has acertado ${correct} de ${total} (${Math.round(percentage)}%)`;
+            } else if (percentage >= 50) {
+                result.classList.add('medium');
+                result.innerHTML = `👍 ¡Bien! Has acertado ${correct} de ${total} (${Math.round(percentage)}%)`;
+            } else {
+                result.classList.add('bad');
+                result.innerHTML = `💪 Sigue intentándolo. Has acertado ${correct} de ${total} (${Math.round(percentage)}%)`;
+            }
+        }
+        
+        function showAnswers() {
+            const blanks = document.querySelectorAll('.blank');
+            blanks.forEach(blank => {
+                const input = blank.querySelector('input');
+                input.value = input.dataset.answer;
+                blank.classList.remove('incorrect');
+                blank.classList.add('correct');
+            });
+            
+            const result = document.getElementById('result');
+            result.classList.add('show', 'good');
+            result.classList.remove('medium', 'bad');
+            result.innerHTML = '📖 Aquí tienes todas las respuestas correctas.';
+        }
+        
+        function resetExercise() {
+            const blanks = document.querySelectorAll('.blank');
+            blanks.forEach(blank => {
+                const input = blank.querySelector('input');
+                input.value = '';
+                blank.classList.remove('correct', 'incorrect');
+            });
+            
+            const result = document.getElementById('result');
+            result.classList.remove('show', 'good', 'medium', 'bad');
+        }
+    </script>
+</body>
+</html>
